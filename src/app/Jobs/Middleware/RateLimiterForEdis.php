@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Middleware;
 
+use Illuminate\Contracts\Redis\LimiterTimeoutException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 
@@ -11,11 +12,12 @@ class RateLimiterForEdis
     /**
      * Process the queued job.
      *
-     * @param  mixed  $job
-     * @param  callable  $next
+     * @param mixed $job
+     * @param callable $next
      * @return mixed
+     * @throws LimiterTimeoutException
      */
-    public function handle($job, $next)
+    public function handle(mixed $job, callable $next): mixed
     {
         Redis::throttle('edis')
             ->block(0)->allow(1)->every(30)

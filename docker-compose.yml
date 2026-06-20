@@ -1,10 +1,8 @@
-version: "3.8"
-
 services:
   app:
     build:
       args:
-        user: 1000
+        user: laravel
         uid: 1000
       context: ./
       dockerfile: Dockerfile
@@ -22,7 +20,7 @@ services:
       - "host.docker.internal:host-gateway"
 
   database:
-    image: postgres
+    image: postgres:16-alpine
     container_name: calambre-db
     restart: unless-stopped
     user: 1000:1000
@@ -48,10 +46,10 @@ services:
     networks:
       - calambre
 
-
-  mailhog:
-    image: mailhog/mailhog
+  mailpit:
+    image: axllent/mailpit:latest
     container_name: calambre-mail
+    restart: unless-stopped
     ports:
       - "1025:1025"
       - "8025:8025"
@@ -59,13 +57,12 @@ services:
       - calambre
 
   redis:
-    image: "redis:alpine"
+    image: redis:7-alpine
     command: redis-server
     container_name: calambre-queue
+    restart: unless-stopped
     expose:
       - "6379"
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
     volumes:
       - redis-data:/data
       - redis-conf:/usr/local/etc/redis/redis.conf

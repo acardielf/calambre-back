@@ -31,7 +31,11 @@ class FixEncrypter extends Encrypter
             throw new EncryptException('Could not encrypt the data.');
         }
 
-        $mac = $this->hash($iv = base64_encode($iv), $value);
+        $mac = $this->hash(
+            iv: $iv = base64_encode($iv),
+            value: $value,
+            key: $this->key
+        );
 
         $json = json_encode(compact('iv', 'value', 'mac'), JSON_UNESCAPED_SLASHES);
 

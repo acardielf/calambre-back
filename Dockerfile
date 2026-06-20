@@ -1,72 +1,42 @@
-FROM php:8.1-fpm
+FROM php:8.5-fpm
 
-# Arguments defined in docker-compose.yml
-ARG user
-ARG uid
+ARG user=laravel
+ARG uid=1000
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    build-essential \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     libicu-dev \
     libzip-dev \
-    libpng-dev \
-    libjpeg62-turbo-dev \
-    libfreetype6-dev \
+    libgd-dev \
     libonig-dev \
-    locales \
+    libpq-dev \
     zip \
     unzip \
-    jpegoptim optipng pngquant gifsicle \
-    vim \
     git \
     curl \
-    wget \
-    zsh
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN apt-get update && apt-get install -y libpq-dev
-RUN docker-php-ext-configure pgsql -with-pgsql=/usr/local/pgsql
-RUN docker-php-ext-install pdo pdo_pgsql
-
-RUN docker-php-ext-configure zip
-
-RUN docker-php-ext-install \
+RUN docker-php-ext-configure gd --with-external-gd \
+    && docker-php-ext-configure pgsql -with-pgsql=/usr/local/pgsql \
+    && docker-php-ext-install \
+        pdo \
+        pdo_pgsql \
         bcmath \
         mbstring \
         pcntl \
         intl \
         zip \
         exif \
-        gd \
-        opcache
+        gd
 
+RUN pecl install redis xdebug \
+    && docker-php-ext-enable redis xdebug
 
-# REDIS for queue
-RUN pecl install redis && docker-php-ext-enable redis
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# apcu for caching, xdebug for debugging and also phpunit coverage
-RUN pecl install \
-        xdebug \
-    && docker-php-ext-enable \
-        xdebug
+RUN groupadd --force -g $uid $user \
+    && useradd --no-log-init -G www-data -u $uid -g $uid -d /home/$user -m $user
 
-# Clear cache
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# Install oh-my-zsh
-RUN wget https://github.com/robbyrussell/oh-my-zsh/raw/master/tools/install.sh -O - | zsh || true
-
-# Get latest Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# Create system user to run Composer and Artisan Commands
-RUN useradd -G www-data,root -u $uid -d /home/$user $user
-RUN mkdir -p /home/$user/.composer && \
-    chown -R $user:$user /home/$user
-
-# Set working directory
 WORKDIR /var/www/
-
-# For Laravel Installations
-#RUN php artisan key:generate
 
 USER $user
