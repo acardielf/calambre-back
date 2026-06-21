@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Date;
 class ValidateDateInterval
 {
 
-    public function validate(\DateTime $start, ?\DateTime $end, ?int $maxDays = 0): bool
+    public function validate(\DateTimeImmutable $start, ?\DateTimeImmutable $end, ?int $maxDays = 0): bool
     {
 
         if (!$end) {

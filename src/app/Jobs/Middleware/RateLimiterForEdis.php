@@ -14,19 +14,23 @@ class RateLimiterForEdis
      *
      * @param mixed $job
      * @param callable $next
-     * @return mixed
+     * @return void
      * @throws LimiterTimeoutException
      */
-    public function handle(mixed $job, callable $next): mixed
+    public function handle(mixed $job, callable $next): void
     {
+        $block = (int)config('edis.rate_limiter.block', 0);
+        $allow = (int)config('edis.rate_limiter.allow', 1);
+        $every = (int)config('edis.rate_limiter.every', 30);
+
         Redis::throttle('edis')
-            ->block(0)->allow(1)->every(30)
+            ->block(0)->allow($allow)->every($every)
             ->then(function () use ($job, $next) {
-                Log::info("executed job at ". now());
+                Log::info("executed job at " . now());
                 $next($job);
-            }, function () use ($job) {
+            }, function () use ($job, $block) {
                 // Could not obtain lock...
-                $job->release(30);
+                $job->release($block);
             });
 
     }

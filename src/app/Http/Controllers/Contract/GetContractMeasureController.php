@@ -38,12 +38,6 @@ class GetContractMeasureController extends AbstractEdisController
 
     /**
      *
-     *
-     *
-     *
-     *
-     *
-     *
      * @throws ApiError
      * @throws \Exception
      */
@@ -81,8 +75,8 @@ class GetContractMeasureController extends AbstractEdisController
         }
 
 
-        $startInterval = $startDate ? date_create_from_format("Y-m-d", $startDate) : null;
-        $endInterval = $endDate ? date_create_from_format("Y-m-d", $endDate) : null;
+        $startInterval = $startDate ? date_create_immutable_from_format("Y-m-d", $startDate) : null;
+        $endInterval = $endDate ? date_create_immutable_from_format("Y-m-d", $endDate) : null;
 
         if (!$startDate && !$endDate) {
             $intervals = [[
@@ -96,7 +90,13 @@ class GetContractMeasureController extends AbstractEdisController
 
         $batchClasses = [];
         foreach ($intervals as $interval) {
-            $batchClasses[] = new ReadMeasureFromEDISAndStore(auth()->user(), $contract, $getSupply, $interval['start'], $interval['end']);
+            $batchClasses[] = new ReadMeasureFromEDISAndStore(
+                user: auth()->user(),
+                contract: $contract,
+                supply: $getSupply,
+                startDate: $interval['start'],
+                endDate: $interval['end'],
+            );
         }
 
         try {
@@ -114,8 +114,9 @@ class GetContractMeasureController extends AbstractEdisController
                 ->dispatch();
         } catch (\RedisException $e) {
             throw new ApiError([ErrorDtoFactory::redisServerError()]);
+        } catch (Throwable $e) {
+            throw new ApiError([ErrorDtoFactory::undefined()]);
         }
-
 
 
         Log::info('Batch with id ' . $batch->id . ' with ' . count($intervals) . ' jobs sent to queue. It will execute in few seconds...');

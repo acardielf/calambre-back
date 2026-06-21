@@ -15,8 +15,8 @@ class GetCUPSDataSingleDayController extends AbstractControllerReturnDataForChar
      */
     public function __invoke(Supply $supply, string $start): JsonResponse
     {
-        $from = $start ? date_create_from_format("Y-m-d", $start) : null;
-        $to = $start ? date_create_from_format("Y-m-d H:i:s", $start . " 23:59:59") : null;
+        $from = $start ? date_create_immutable_from_format("Y-m-d", $start) : null;
+        $to = $start ? date_create_immutable_from_format("Y-m-d H:i:s", $start . " 23:59:59") : null;
 
         return response()->json(new APISuccess($this->CUPSDataService->daily($supply, $from, $to), [$start]));
 

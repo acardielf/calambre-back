@@ -2,10 +2,8 @@
 
 namespace App\Services\Edis;
 
-use App\Jobs\ReadMeasureFromEDISAndStore;
 use Edistribucion\EdisClient;
 use Edistribucion\EdisError;
-use Edistribucion\Models\CUPS;
 
 class EdisService
 {
@@ -49,25 +47,28 @@ class EdisService
 
     public function getMeasure(string $internalId): array|string
     {
-        return $this->edis->get_measure($internalId);
+        return $this->edis->get_measure(
+            contId: $internalId
+        );
     }
 
-    public function getMeasureInterval(string $internalId, \DateTime $startDate, \DateTime $endDate): array|string
+    /**
+     * @throws \Exception
+     */
+    public function getMeasureInterval(string $internalId, \DateTimeImmutable $startDate, \DateTimeImmutable $endDate): array|string
     {
-        $cups = new CUPS(
-            cups: '',
-            cupsId: $internalId,
-            id: $internalId,
-            active: true,
-            power: 0.0,
-            rate: ''
+        return $this->edis->get_meas_interval(
+            cups: $internalId,
+            startDate: $startDate,
+            endDate: $endDate
         );
-        return $this->edis->get_meas_interval($cups, $startDate, $endDate);
     }
 
     public function getCUPSDetail(string $cupsID)
     {
-        return $this->edis->get_cups_detail($cupsID);
+        return $this->edis->get_cups_detail(
+            cupsId: $cupsID
+        );
     }
 
 

@@ -15,7 +15,10 @@ class SplitDates
         $this->validateDateInterval = $validateDateInterval;
     }
 
-    public function toArray(?\DateTime $start, ?\DateTime $end) : array
+    /**
+     * @throws ApiError
+     */
+    public function toArray(?\DateTimeImmutable $start, ?\DateTimeImmutable $end) : array
     {
         $array = [];
         $daysByGroup = 60; //max days interval in Edis
@@ -25,12 +28,9 @@ class SplitDates
         $i = 0;
 
         do {
-            $nStart = clone $start;
-            $nEnd = clone $start;
-            date_add($nStart, date_interval_create_from_date_string(($i * $daysByGroup) . " days"));
-            $tempEnd = clone $nEnd;
-            date_add($tempEnd, date_interval_create_from_date_string(($i * $daysByGroup) + ($daysByGroup - 1) . " days"));
-            $nEnd = ($tempEnd > $end) ? clone $end : clone $tempEnd;
+            $nStart = $start->add(new \DateInterval('P' . ($i * $daysByGroup) . 'D'));
+            $tempEnd = $start->add(new \DateInterval('P' . (($i * $daysByGroup) + ($daysByGroup - 1)) . 'D'));
+            $nEnd = ($tempEnd > $end) ? $end : $tempEnd;
 
             $array[] = [
                 "start" => $nStart,

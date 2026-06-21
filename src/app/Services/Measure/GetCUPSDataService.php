@@ -7,7 +7,10 @@ use App\Models\Measure;
 use App\Models\Period;
 use App\Models\Supply;
 use App\Services\ValidateDateInterval;
+use DateTime;
+use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ºCollection;
 use Illuminate\Support\Facades\DB;
 
 class GetCUPSDataService
@@ -20,7 +23,10 @@ class GetCUPSDataService
         $this->validateDateInterval = $validateDateInterval;
     }
 
-    public function getMeasure(Supply $supply, \DateTime $from, \DateTime $to): Collection
+    public function getMeasure(
+        Supply            $supply,
+        DateTimeImmutable $from,
+        DateTimeImmutable $to): Collection
     {
         return Measure::select()->where('supply', $supply->id)
             ->whereBetween('date', [$from->format("Y-m-d"), $to->format("Y-m-d")])
@@ -29,7 +35,10 @@ class GetCUPSDataService
             ->get();
     }
 
-    public function returnDTO(\Illuminate\Support\Collection|\Illuminate\Database\Eloquent\ºCollection $measures, \DateTime $from, \DateTime $to, $customData)
+    public function returnDTO(
+        \Illuminate\Support\Collection|Collection $measures,
+        DateTimeImmutable                         $from,
+        DateTimeImmutable                         $to, $customData): array
     {
         return [
             'from' => $from->format("Y-m-d"),
@@ -45,7 +54,11 @@ class GetCUPSDataService
     /**
      * @throws ApiError
      */
-    public function get(Supply $supply, \DateTime $from, \DateTime $to): array
+    public function get(
+        Supply            $supply,
+        DateTimeImmutable $from,
+        DateTimeImmutable $to
+    ): array
     {
         $this->validateDateInterval->validate($from, $to, 366);
         $measures = $this->getMeasure($supply, $from, $to);
@@ -53,7 +66,11 @@ class GetCUPSDataService
 
     }
 
-    public function daily(Supply $supply, \DateTime $from, \DateTime $to): array
+    public function daily(
+        Supply            $supply,
+        DateTimeImmutable $from,
+        DateTimeImmutable $to
+    ): array
     {
         $this->validateDateInterval->validate($from, $to, 366);
         $measures = $this->getMeasure($supply, $from, $to);
@@ -61,7 +78,14 @@ class GetCUPSDataService
 
     }
 
-    public function monthly(Supply $supply, \DateTime $from, \DateTime $to): array
+    /**
+     * @throws ApiError
+     */
+    public function monthly(
+        Supply            $supply,
+        DateTimeImmutable $from,
+        DateTimeImmutable $to
+    ): array
     {
         $this->validateDateInterval->validate($from, $to, 366);
         $measures = DB::table("measures")
@@ -77,7 +101,14 @@ class GetCUPSDataService
     }
 
 
-    public function bar(Supply $supply, \DateTime $from, \DateTime $to): array
+    /**
+     * @throws ApiError
+     */
+    public function bar(
+        Supply            $supply,
+        DateTimeImmutable $from,
+        DateTimeImmutable $to
+    ): array
     {
         $this->validateDateInterval->validate($from, $to, 366);
         $measures = $this->getMeasure($supply, $from, $to);
@@ -85,7 +116,7 @@ class GetCUPSDataService
 
     }
 
-    private function filter_by_period($measures, $code)
+    private function filter_by_period($measures, $code): \Illuminate\Support\Collection
     {
         return collect($measures)->filter(function ($item) use ($code) {
             if ($item->period == $code) {
@@ -174,8 +205,8 @@ class GetCUPSDataService
         foreach ($measures as $interval) {
 
             $serie_consumption_data[] = [
-                'x' => date('F', strtotime("1900-$interval->month-01")) ,
-                'y' => round($interval->total,3)
+                'x' => date('F', strtotime("1900-$interval->month-01")),
+                'y' => round($interval->total, 3)
             ];
         }
 

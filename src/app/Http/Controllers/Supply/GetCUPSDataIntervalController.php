@@ -15,8 +15,8 @@ class GetCUPSDataIntervalController extends AbstractControllerReturnDataForChart
      */
     public function __invoke(Supply $supply, string $start, string $end): JsonResponse
     {
-        $from = $start ? date_create_from_format("Y-m-d", $start) : null;
-        $to = $end ? date_create_from_format("Y-m-d H:i:s", $end . " 23:59:59") : null;
+        $from = $start ? date_create_immutable_from_format("Y-m-d", $start) : null;
+        $to = $end ? date_create_immutable_from_format("Y-m-d H:i:s", $end . " 23:59:59") : null;
 
         return response()->json(new APISuccess($this->CUPSDataService->get($supply, $from, $to), [$start, $end]));
 

@@ -669,12 +669,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/acardielf/edis.git",
-                "reference": "39797db21373d07de7381fefd2eda33a6c78df6c"
+                "reference": "82fef2500862ab03b11f252f62d66ce12a18c3c7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/acardielf/edis/zipball/39797db21373d07de7381fefd2eda33a6c78df6c",
-                "reference": "39797db21373d07de7381fefd2eda33a6c78df6c",
+                "url": "https://api.github.com/repos/acardielf/edis/zipball/82fef2500862ab03b11f252f62d66ce12a18c3c7",
+                "reference": "82fef2500862ab03b11f252f62d66ce12a18c3c7",
                 "shasum": ""
             },
             "require": {
@@ -717,7 +717,7 @@
                 "issues": "https://github.com/acardielf/edis/issues",
                 "source": "https://github.com/acardielf/edis/tree/main"
             },
-            "time": "2025-04-15T16:50:41+00:00"
+            "time": "2026-06-20T19:56:12+00:00"
         },
         {
             "name": "egulias/email-validator",

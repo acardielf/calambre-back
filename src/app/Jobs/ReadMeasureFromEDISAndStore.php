@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Edis\EdisService;
 use App\Services\Measure\StorageMeasureService;
 use Edistribucion\EdisClient;
+use Edistribucion\EdisError;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -28,8 +29,8 @@ class ReadMeasureFromEDISAndStore implements ShouldQueue
 
     protected Contract $contract;
     protected Supply $supply;
-    protected ?\DateTime $startDate;
-    protected ?\DateTime $endDate;
+    protected ?\DateTimeImmutable $startDate;
+    protected ?\DateTimeImmutable $endDate;
     protected EdisService $edisService;
     protected StorageMeasureService $storageService;
     protected User $user;
@@ -40,11 +41,11 @@ class ReadMeasureFromEDISAndStore implements ShouldQueue
      * @return void
      */
     public function __construct(
-        User       $user,
-        Contract   $contract,
-        Supply     $supply,
-        ?\DateTime $startDate = null,
-        ?\DateTime $endDate = null
+        User                $user,
+        Contract            $contract,
+        Supply              $supply,
+        ?\DateTimeImmutable $startDate = null,
+        ?\DateTimeImmutable $endDate = null
     )
     {
         $this->user = $user->withoutRelations();
@@ -59,7 +60,8 @@ class ReadMeasureFromEDISAndStore implements ShouldQueue
      * Execute the job.
      *
      * @return void
-     * @throws \Edistribucion\EdisError|ApiError
+     * @throws EdisError|ApiError
+     * @throws \Exception
      */
     public function handle(StorageMeasureService $storageService)
     {
@@ -77,7 +79,11 @@ class ReadMeasureFromEDISAndStore implements ShouldQueue
             $measures = $this->edisService->getMeasure($this->contract->atrId);
         } else {
             Log::info("Start reading measures interval");
-            $measures = $this->edisService->getMeasureInterval($this->contract->atrId, $this->startDate, $this->endDate);
+            $measures = $this->edisService->getMeasureInterval(
+                internalId: $this->contract->atrId,
+                startDate: $this->startDate,
+                endDate: $this->endDate
+            );
         }
 
         Log::debug($measures);
@@ -89,8 +95,10 @@ class ReadMeasureFromEDISAndStore implements ShouldQueue
         }
     }
 
-    public function middleware()
+    public function middleware(): array
     {
-        return [new RateLimiterForEdis];
+        return [
+            //new RateLimiterForEdis
+        ];
     }
 }

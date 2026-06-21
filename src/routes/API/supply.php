@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\Supply\GetAllSuppliesForUserController;
+use App\Http\Controllers\Supply\GetCUPSDataByMonthsController;
+use App\Http\Controllers\Supply\GetCUPSDataCurrentWeekController;
+use App\Http\Controllers\Supply\GetCUPSDataIntervalController;
+use App\Http\Controllers\Supply\GetCUPSDataLastWeekController;
+use App\Http\Controllers\Supply\GetCUPSDataSingleDayController;
+use App\Http\Controllers\Supply\SetAsMainSupplyController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -8,15 +15,15 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/all', \App\Http\Controllers\Supply\GetAllSuppliesForUserController::class);
-Route::put('{supply}/main', \App\Http\Controllers\Supply\SetAsMainSupplyController::class);
+Route::get('/all', GetAllSuppliesForUserController::class);
+Route::put('{supply}/main', SetAsMainSupplyController::class);
 
 
-Route::get('/{supply}/data/{startDate}/{endDate}', \App\Http\Controllers\Supply\GetCUPSDataIntervalController::class);
-Route::get('/{supply}/data/{startDate}', \App\Http\Controllers\Supply\GetCUPSDataSingleDayController::class);
+Route::get('/{supply}/data/{startDate}/{endDate}', GetCUPSDataIntervalController::class);
+Route::get('/{supply}/data/{startDate}', GetCUPSDataSingleDayController::class);
 
-Route::get('/{supply}/data/lastWeek/', \App\Http\Controllers\Supply\GetCUPSDataLastWeekController::class);
-Route::get('/{supply}/data/week/', \App\Http\Controllers\Supply\GetCUPSDataCurrentWeekController::class);
-Route::get('/{supply}/data/months/', \App\Http\Controllers\Supply\GetCUPSDataByMonthsController::class);
-Route::get('/{supply}/data/months/{year}', \App\Http\Controllers\Supply\GetCUPSDataByMonthsController::class);
+Route::get('/{supply}/data/lastWeek/', GetCUPSDataLastWeekController::class);
+Route::get('/{supply}/data/week/', GetCUPSDataCurrentWeekController::class);
+Route::get('/{supply}/data/months/', GetCUPSDataByMonthsController::class);
+Route::get('/{supply}/data/months/{year}', GetCUPSDataByMonthsController::class);
 
